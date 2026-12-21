@@ -57,7 +57,7 @@ export function informeAnual(socios, ano) {
          importe: importeDe(cuota),
          nombres: idsDe(cuota).map(id => {
             const socio = socios.find(socio => socio.IdSocio === id)
-            return socio ? `${socio.NombreTitular} ${socio.ApellidosTitular}`.trim() : `Socio #${id}`
+            return socio ? `${socio.NombreTitular} ${socio.ApellidosTitular}`.trim().toUpperCase() : `SOCIO #${id}`
          }),
       })),
       recaudado: sumar(cuotas),

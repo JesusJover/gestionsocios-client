@@ -30,6 +30,11 @@ const Fila = ({ celdas }) => (
    <tr className="border-b break-inside-avoid">{celdas.map((celda, i) => <td key={i} className="p-2 align-top">{celda}</td>)}</tr>
 )
 
+// Un socio por línea, numerados si el pago es de varios
+const Nombres = ({ nombres }) => nombres.map((nombre, i) => (
+   <p key={i}>{nombres.length > 1 && `${i + 1}º `}{nombre}</p>
+))
+
 export default function InformeRoute() {
    const navigate = useNavigate()
    const { socios } = useGestion()
@@ -82,7 +87,7 @@ export default function InformeRoute() {
             <h2 className="text-xl font-bold mt-[40px] mb-2">Pagos ({informe.cuotas.length})</h2>
             <Tabla columnas={["Cuota", "Fecha", "Socios", "Importe", "Lugar", "Nota"]}>
                {informe.cuotas.map(cuota => <Fila key={cuota.IdCuota}
-                  celdas={[`#${cuota.IdCuota}`, cuota.FechaPago, cuota.nombres.join(", "), euros(cuota.importe), cuota.MetodoPago, cuota.Nota]} />)}
+                  celdas={[`#${cuota.IdCuota}`, cuota.FechaPago, <Nombres nombres={cuota.nombres} />, euros(cuota.importe), cuota.MetodoPago, cuota.Nota]} />)}
             </Tabla>
             {informe.cuotas.length === 0 && <p className="p-2">No hay pagos en {ano}.</p>}
 

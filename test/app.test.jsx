@@ -92,7 +92,7 @@ it('calcula el informe de un año', () => {
    expect(informeAnual(socios, 2024)).toMatchObject({
       recaudado: 20, sociosPagados: 2, altas: 2, sinRenovar: [],
       porLugar: [{ lugar: 'Estanco', socios: 2, pagos: 1, importe: 20 }],
-      cuotas: [{ IdCuota: 2, nombres: ['Ana García', 'Luis'] }],
+      cuotas: [{ IdCuota: 2, nombres: ['ANA GARCÍA', 'LUIS'] }],
    })
    expect(informeAnual(socios, 2025).sinRenovar.map(socio => socio.IdSocio)).toEqual([1, 10])
 })
@@ -108,7 +108,9 @@ it('el CSV escapa separadores y neutraliza fórmulas', () => {
 it('muestra el informe y cambia de año', async () => {
    abrir('/informes/2024')
    expect(await screen.findByText('Informe de cuotas 2024')).toBeTruthy()
-   expect(screen.getByText('Ana García, Luis')).toBeTruthy()
+   expect(screen.getByText('1º ANA GARCÍA')).toBeTruthy()
+   expect(screen.getByText('2º LUIS')).toBeTruthy()
    fireEvent.change(screen.getByLabelText('Año'), { target: { value: '2023' } })
    expect(await screen.findByText('Informe de cuotas 2023')).toBeTruthy()
+   expect(screen.getByText('ANA GARCÍA')).toBeTruthy()
 })
