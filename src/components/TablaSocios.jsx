@@ -1,6 +1,6 @@
 import { useState } from "react"
 import FilaSocio from "./FilaSocio"
-import { resumenPorAno, sociosPorLugar } from "../lib/cuotas"
+import { sociosPagados } from "../lib/cuotas"
 
 const Dato = ({ nombre, valor }) => (
    <p className="mx-3 font-bold">{nombre}: <span className="inline-block w-[35px]">{valor}</span></p>
@@ -20,9 +20,10 @@ export default function TablaSocios({ socios }) {
          <div className="m-2 flex justify-center items-center flex-wrap gap-3">
             <div className="inline-block text-right">
                <Dato nombre="Listado de socios" valor={socios.length} />
-               {resumenPorAno(socios).map(({ ano, socios }) => <Dato key={ano} nombre={`Pagados en ${ano}`} valor={socios} />)}
-               <Dato nombre={`Pagados ${anoActual} en Estanco`} valor={sociosPorLugar(socios, anoActual, "Estanco")} />
-               <Dato nombre={`Pagados ${anoActual} en Centro Social`} valor={sociosPorLugar(socios, anoActual, "Centro social")} />
+               <Dato nombre={`Pagados en ${anoActual}`} valor={sociosPagados(socios, anoActual)} />
+               <Dato nombre={`Pagados en ${anoActual - 1}`} valor={sociosPagados(socios, anoActual - 1)} />
+               <Dato nombre={`Pagados ${anoActual} en Estanco`} valor={sociosPagados(socios, anoActual, "Estanco")} />
+               <Dato nombre={`Pagados ${anoActual} en Centro Social`} valor={sociosPagados(socios, anoActual, "Centro social")} />
             </div>
             <input className="border border-gray-200 p-2 rounded-lg" value={busqueda} onChange={e => setBusqueda(e.target.value)} type="search" aria-label="Buscar socios" placeholder="Buscar socios" />
          </div>

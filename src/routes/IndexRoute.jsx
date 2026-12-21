@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { IoReceipt, IoPersonAdd } from "react-icons/io5"
+import { IoReceipt, IoPersonAdd, IoStatsChart } from "react-icons/io5"
 import TablaSocios from "../components/TablaSocios"
 import Pagina from "../components/Pagina"
 import { useGestion } from "../components/ZonaGestion"
@@ -16,6 +16,9 @@ export default function IndexRoute() {
             </button>
             <button onClick={() => navigate("/nuevacuota")} className="flex items-center text-xl bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                <IoReceipt className="inline mr-2" /> Pago de cuota
+            </button>
+            <button onClick={() => navigate("/informes")} className="flex items-center text-xl bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+               <IoStatsChart className="inline mr-2" /> Informes
             </button>
          </div>
          <div className="mt-[30px]">

@@ -1,7 +1,12 @@
 // Las fechas vienen de la hoja como D/M/AAAA y la cuota vale por año natural
 
-export function anoDe(cuota) {
-   return Number(cuota.FechaPago.split('/')[2]) || null
+const anoDeFecha = fecha => Number(fecha?.split('/')[2]) || null
+
+export const anoDe = cuota => anoDeFecha(cuota.FechaPago)
+
+// Los importes llegan con el formato español de la hoja: "10", "10,50", "1.000,00 €"
+export function importeDe(cuota) {
+   return Number(cuota.Importe.replace(/[^\d,-]/g, '').replace(',', '.')) || 0
 }
 
 export function idsDe(cuota) {
@@ -20,18 +25,50 @@ export function cuotasUnicas(socios) {
 
 const contarSocios = cuotas => new Set(cuotas.flatMap(idsDe)).size
 
-// Número de socios que han pagado cada año, del más reciente al más antiguo
-export function resumenPorAno(socios) {
-   const porAno = new Map()
-   for (const cuota of cuotasUnicas(socios)) {
-      const ano = anoDe(cuota)
-      if (ano) porAno.set(ano, [...(porAno.get(ano) ?? []), cuota])
-   }
-   return [...porAno]
-      .sort(([a], [b]) => b - a)
-      .map(([ano, cuotas]) => ({ ano, socios: contarSocios(cuotas) }))
+export function sociosPagados(socios, ano, lugar) {
+   return contarSocios(cuotasUnicas(socios).filter(cuota =>
+      anoDe(cuota) === ano && (!lugar || cuota.MetodoPago === lugar)))
 }
 
-export function sociosPorLugar(socios, ano, lugar) {
-   return contarSocios(cuotasUnicas(socios).filter(cuota => anoDe(cuota) === ano && cuota.MetodoPago === lugar))
+// Años con alguna cuota, más el actual, del más reciente al más antiguo
+export function anosConCuotas(socios, anoActual) {
+   const anos = new Set([anoActual, ...cuotasUnicas(socios).map(anoDe).filter(Boolean)])
+   return [...anos].sort((a, b) => b - a)
+}
+
+const sumar = cuotas => cuotas.reduce((total, cuota) => total + importeDe(cuota), 0)
+
+// Para ordenar fechas D/M/AAAA
+const ordenFecha = fecha => {
+   const [dia, mes, ano] = fecha.split('/').map(Number)
+   return ano * 10000 + mes * 100 + dia
+}
+
+export function informeAnual(socios, ano) {
+   const cuotas = cuotasUnicas(socios)
+      .filter(cuota => anoDe(cuota) === ano)
+      .sort((a, b) => ordenFecha(a.FechaPago) - ordenFecha(b.FechaPago) || a.IdCuota - b.IdCuota)
+   const pagoEn = (socio, ano) => socio.cuotas.some(cuota => anoDe(cuota) === ano)
+   const lugares = [...new Set(cuotas.map(cuota => cuota.MetodoPago))].sort()
+
+   return {
+      ano,
+      cuotas: cuotas.map(cuota => ({
+         ...cuota,
+         importe: importeDe(cuota),
+         nombres: idsDe(cuota).map(id => {
+            const socio = socios.find(socio => socio.IdSocio === id)
+            return socio ? `${socio.NombreTitular} ${socio.ApellidosTitular}`.trim() : `Socio #${id}`
+         }),
+      })),
+      recaudado: sumar(cuotas),
+      sociosPagados: contarSocios(cuotas),
+      altas: socios.filter(socio => anoDeFecha(socio.FechaAlta) === ano).length,
+      porLugar: lugares.map(lugar => {
+         const suyas = cuotas.filter(cuota => cuota.MetodoPago === lugar)
+         return { lugar: lugar || 'Sin indicar', socios: contarSocios(suyas), pagos: suyas.length, importe: sumar(suyas) }
+      }),
+      // Pagaron el año anterior pero no este
+      sinRenovar: socios.filter(socio => pagoEn(socio, ano - 1) && !pagoEn(socio, ano)),
+   }
 }

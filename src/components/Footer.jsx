@@ -5,7 +5,7 @@ export default function Footer() {
    if (!isAuthenticated) return null
 
    return (
-      <footer className="m-5 flex justify-center items-center text-slate-500">
+      <footer className="no-print m-5 flex justify-center items-center text-slate-500">
          <button className="text-center" onClick={() => logout({ logoutParams: { returnTo: window.location.origin + "/socios" } })}>
             Sesión iniciada con {user.email} <br /> Cerrar sesión
          </button>

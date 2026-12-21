@@ -6,7 +6,8 @@ const auth = vi.hoisted(() => ({}))
 vi.mock('@auth0/auth0-react', () => ({ useAuth0: () => auth }))
 
 import { rutas } from '../src/router'
-import { resumenPorAno, sociosPorLugar } from '../src/lib/cuotas'
+import { crearCSV } from '../src/lib/csv'
+import { anosConCuotas, importeDe, informeAnual, sociosPagados } from '../src/lib/cuotas'
 
 const compartida = { IdCuota: 2, IdSocios: '1,10', FechaPago: '15/12/2024', Importe: '20', MetodoPago: 'Estanco', Nota: '' }
 const vieja = { IdCuota: 1, IdSocios: '1', FechaPago: '3/2/2023', Importe: '10', MetodoPago: 'Centro social', Nota: '' }
@@ -81,7 +82,33 @@ it('el carnet es público', async () => {
    expect(auth.loginWithRedirect).not.toHaveBeenCalled()
 })
 
-it('los resúmenes cuentan socios y no repiten cuotas compartidas', () => {
-   expect(resumenPorAno(socios)).toEqual([{ ano: 2024, socios: 2 }, { ano: 2023, socios: 1 }])
-   expect(sociosPorLugar(socios, 2024, 'Estanco')).toBe(2)
+it('los recuentos no repiten las cuotas compartidas', () => {
+   expect(sociosPagados(socios, 2024)).toBe(2)
+   expect(sociosPagados(socios, 2024, 'Centro social')).toBe(0)
+   expect(anosConCuotas(socios, 2026)).toEqual([2026, 2024, 2023])
+})
+
+it('calcula el informe de un año', () => {
+   expect(informeAnual(socios, 2024)).toMatchObject({
+      recaudado: 20, sociosPagados: 2, altas: 2, sinRenovar: [],
+      porLugar: [{ lugar: 'Estanco', socios: 2, pagos: 1, importe: 20 }],
+      cuotas: [{ IdCuota: 2, nombres: ['Ana García', 'Luis'] }],
+   })
+   expect(informeAnual(socios, 2025).sinRenovar.map(socio => socio.IdSocio)).toEqual([1, 10])
+})
+
+it('entiende los importes con formato español', () => {
+   expect(['10', '10,50', '1.000,00 €', ''].map(Importe => importeDe({ Importe }))).toEqual([10, 10.5, 1000, 0])
+})
+
+it('el CSV escapa separadores y neutraliza fórmulas', () => {
+   expect(crearCSV([['a;b', 'di "hola"', '=1+1', 10.5]])).toBe(`\uFEFF"a;b";"di ""hola""";"'=1+1";"10,5"`)
+})
+
+it('muestra el informe y cambia de año', async () => {
+   abrir('/informes/2024')
+   expect(await screen.findByText('Informe de cuotas 2024')).toBeTruthy()
+   expect(screen.getByText('Ana García, Luis')).toBeTruthy()
+   fireEvent.change(screen.getByLabelText('Año'), { target: { value: '2023' } })
+   expect(await screen.findByText('Informe de cuotas 2023')).toBeTruthy()
 })

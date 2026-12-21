@@ -7,6 +7,7 @@ import AnadirSocioRoute from './routes/AnadirSocioRoute'
 import AnadirCuotaRoute from './routes/AnadirCuotaRoute'
 import CarnetSocio from './routes/CarnetSocio'
 import EditarSocioRoute from './routes/EditarSocioRoute'
+import InformeRoute from './routes/InformeRoute'
 
 export const rutas = [
   // Pública: es el enlace que reciben los socios por SMS
@@ -21,6 +22,7 @@ export const rutas = [
       { path: '/nuevosocio', element: <AnadirSocioRoute /> },
       { path: '/editarsocio/:IdSocio', element: <EditarSocioRoute /> },
       { path: '/nuevacuota', element: <AnadirCuotaRoute /> },
+      { path: '/informes/:ano?', element: <InformeRoute /> },
     ]
   },
   { path: '*', element: <Navigate to="/" replace /> }
