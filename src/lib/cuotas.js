@@ -50,6 +50,7 @@ export function informeAnual(socios, ano) {
    const pagoEn = (socio, ano) => socio.cuotas.some(cuota => anoDe(cuota) === ano)
    // Orden en que cada socio pagó por primera vez en el año: 1º, 2º, 3º...
    const orden = new Map([...new Set(cuotas.flatMap(idsDe))].map((id, i) => [id, i + 1]))
+   const primeraCuota = id => cuotas.find(cuota => idsDe(cuota).includes(id))
    const lugares = [...new Set(cuotas.map(cuota => cuota.MetodoPago))].sort()
 
    return {
@@ -57,11 +58,16 @@ export function informeAnual(socios, ano) {
       cuotas: cuotas.map(cuota => ({
          ...cuota,
          importe: importeDe(cuota),
-         // Un texto por socio: "1º ANA GARCÍA"
          socios: idsDe(cuota).map(id => {
             const socio = socios.find(socio => socio.IdSocio === id)
             const nombre = socio ? `${socio.NombreTitular} ${socio.ApellidosTitular}`.trim().toUpperCase() : `SOCIO #${id}`
-            return `${orden.get(id)}º ${nombre}`
+            const primera = primeraCuota(id)
+            return {
+               id,
+               texto: `${orden.get(id)}º ${nombre}`,
+               // Si ya había pagado este año, la cuota en la que lo hizo
+               duplicadoDe: primera.IdCuota === cuota.IdCuota ? null : primera,
+            }
          }),
       })),
       recaudado: sumar(cuotas),

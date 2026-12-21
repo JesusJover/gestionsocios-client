@@ -92,17 +92,22 @@ it('calcula el informe de un año', () => {
    expect(informeAnual(socios, 2024)).toMatchObject({
       recaudado: 20, sociosPagados: 2, altas: 2, sinRenovar: [],
       porLugar: [{ lugar: 'Estanco', socios: 2, pagos: 1, importe: 20 }],
-      cuotas: [{ IdCuota: 2, socios: ['1º ANA GARCÍA', '2º LUIS'] }],
+      cuotas: [{ IdCuota: 2, socios: [{ texto: '1º ANA GARCÍA', duplicadoDe: null }, { texto: '2º LUIS', duplicadoDe: null }] }],
    })
    expect(informeAnual(socios, 2025).sinRenovar.map(socio => socio.IdSocio)).toEqual([1, 10])
 })
 
-it('numera a los socios por orden de pago en el año, sin repetir número', () => {
+it('numera a los socios por orden de pago en el año y marca los duplicados', async () => {
    const cuota = (IdCuota, IdSocios, FechaPago) => ({ ...vieja, IdCuota, IdSocios, FechaPago })
    const cuotas = [cuota(1, '11', '10/3/2025'), cuota(2, '1,10', '9/2/2025'), cuota(3, '1', '1/12/2025')]
    const conCuotas = socios.map(socio => ({ ...socio, cuotas: cuotas.filter(c => c.IdSocios.split(',').includes(String(socio.IdSocio))) }))
-   expect(informeAnual(conCuotas, 2025).cuotas.map(c => c.socios))
-      .toEqual([['1º ANA GARCÍA', '2º LUIS'], ['3º EVA'], ['1º ANA GARCÍA']])
+   expect(informeAnual(conCuotas, 2025).cuotas.map(c => c.socios.map(s => [s.texto, s.duplicadoDe?.IdCuota])))
+      .toEqual([[['1º ANA GARCÍA', undefined], ['2º LUIS', undefined]], [['3º EVA', undefined]], [['1º ANA GARCÍA', 2]]])
+
+   respuestas['/socios'] = [200, conCuotas]
+   abrir('/informes/2025')
+   expect(await screen.findAllByText(/^Duplicado/)).toHaveLength(1)
+   expect(screen.getByText('Duplicado: ya pagó en la cuota #2 (9/2/2025)').parentElement.className).toContain('text-red-600')
 })
 
 it('entiende los importes con formato español', () => {
