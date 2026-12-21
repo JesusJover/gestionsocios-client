@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.fondo-carnet-socio {
+   background-image: url("./assets/imagen-carnet-socio.jpg");
+   background-size: cover;
+   background-position: bottom;
+}
