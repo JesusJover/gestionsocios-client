@@ -84,7 +84,7 @@ it('el carnet es público', async () => {
 
 it('los recuentos no repiten las cuotas compartidas', () => {
    expect(sociosPagados(socios, 2024)).toBe(2)
-   expect(sociosPagados(socios, 2024, 'Centro social')).toBe(0)
+   expect(sociosPagados(socios, 2025)).toBe(0)
    expect(anosConCuotas(socios, 2026)).toEqual([2026, 2024, 2023])
 })
 

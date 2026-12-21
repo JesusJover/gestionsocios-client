@@ -25,9 +25,8 @@ export function cuotasUnicas(socios) {
 
 const contarSocios = cuotas => new Set(cuotas.flatMap(idsDe)).size
 
-export function sociosPagados(socios, ano, lugar) {
-   return contarSocios(cuotasUnicas(socios).filter(cuota =>
-      anoDe(cuota) === ano && (!lugar || cuota.MetodoPago === lugar)))
+export function sociosPagados(socios, ano) {
+   return contarSocios(cuotasUnicas(socios).filter(cuota => anoDe(cuota) === ano))
 }
 
 // Años con alguna cuota, más el actual, del más reciente al más antiguo
