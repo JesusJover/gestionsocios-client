@@ -101,7 +101,7 @@ export default function InformeRoute() {
             <Tabla columnas={["Socio", "Nombre", "Teléfono"]}>
                {informe.sinRenovar.map(socio => <Fila key={socio.IdSocio} celdas={[
                   `#${socio.IdSocio}`,
-                  <Link to={`/socio/${socio.IdSocio}`} className="hover:font-bold">{socio.NombreTitular} {socio.ApellidosTitular}</Link>,
+                  <Link to={`/socio/${socio.IdSocio}`} className="hover:font-bold">{`${socio.NombreTitular} ${socio.ApellidosTitular}`.toUpperCase()}</Link>,
                   socio.Telefono]} />)}
             </Tabla>
          </div>

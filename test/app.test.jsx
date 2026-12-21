@@ -110,6 +110,13 @@ it('numera a los socios por orden de pago en el año y marca los duplicados', as
    expect(screen.getByText('Duplicado: ya pagó en la cuota #2 (9/2/2025)').parentElement.className).toContain('text-red-600')
 })
 
+it('lista en mayúsculas a quienes no han renovado', async () => {
+   const anterior = { ...vieja, FechaPago: `1/2/${new Date().getFullYear() - 1}` }
+   respuestas['/socios'] = [200, [{ ...socios[0], cuotas: [anterior] }]]
+   abrir('/informes')
+   expect(await screen.findByRole('link', { name: 'ANA GARCÍA' })).toBeTruthy()
+})
+
 it('entiende los importes con formato español', () => {
    expect(['10', '10,50', '1.000,00 €', ''].map(Importe => importeDe({ Importe }))).toEqual([10, 10.5, 1000, 0])
 })
